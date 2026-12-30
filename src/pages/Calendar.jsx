@@ -35,8 +35,8 @@ export default function Calendar() {
       try {
         const days = await fetchHolidays(year)
         if (active) setCalendar({ status: 'ready', year, days })
-      } catch {
-        if (active) setCalendar({ status: 'error', year, days: [] })
+      } catch (error) {
+        if (active) setCalendar({ status: 'error', year, days: [], yearError: error.unsupportedYear && error.message })
       }
     }
     load()
@@ -52,7 +52,7 @@ export default function Calendar() {
         subtitle="Festività nazionali italiane per la pianificazione delle consegne."
       >
         <select aria-label="Anno" value={year} onChange={(e) => setYear(Number(e.target.value))}>
-          {Array.from({ length: 6 }, (_, i) => currentYear - 2 + i).map((y) => (
+          {Array.from({ length: 5 }, (_, i) => currentYear - 1 + i).map((y) => (
             <option key={y}>{y}</option>
           ))}
         </select>
@@ -76,10 +76,10 @@ export default function Calendar() {
       >
         {calendar.year === year && calendar.status === 'error' ? (
           <div className="warning m-4" role="alert">
-            Calendario non disponibile. Controlla la connessione.
-            <button className="btnw secondary compact" onClick={() => setAttempt(attempt + 1)}>
+            {calendar.yearError || 'Calendario non disponibile. Controlla la connessione o riprova più tardi.'}
+            {!calendar.yearError && <button className="btnw secondary compact" onClick={() => setAttempt(attempt + 1)}>
               Riprova
-            </button>
+            </button>}
           </div>
         ) : calendar.status !== 'ready' || calendar.year !== year ? (
           <div className="empty" role="status">

@@ -47,6 +47,14 @@ export async function fetchHolidays(year) {
     credentials: 'omit',
     referrerPolicy: 'no-referrer',
   })
+  if (response.status === 400) {
+    const problem = await response.json().catch(() => null)
+    if (problem?.errors?.year) {
+      const error = new Error('Festività non disponibili per il ' + year + '. Seleziona un altro anno.')
+      error.unsupportedYear = true
+      throw error
+    }
+  }
   if (!response.ok) throw new Error('Calendario non disponibile')
   const rows = await response.json()
   if (!Array.isArray(rows)) throw new Error('Risposta calendario non valida')

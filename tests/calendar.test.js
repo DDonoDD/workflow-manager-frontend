@@ -30,3 +30,11 @@ test('Le lavorazioni incomplete mostrano solo i dettagli disponibili', () => {
   assert.equal(platingDetails({ thickness: 0.35 }), '0,35 µm')
   assert.equal(platingDetails({ metalType: 'ORO', thickness: 0.35 }), 'Oro · 0,35 µm')
 })
+
+test('Anno non supportato e connessione assente producono errori distinti', async (t) => {
+  const request = t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({ errors: { year: ['Unsupported year'] } }, { status: 400 }))
+  await assert.rejects(fetchHolidays(2024), { unsupportedYear: true })
+  request.mock.mockImplementation(async () => { throw new TypeError('Offline') })
+  await assert.rejects(fetchHolidays(2025), (error) => !error.unsupportedYear)
+})
