@@ -1,7 +1,7 @@
 import { configureStore } from '@reduxjs/toolkit'
-import { request } from '../services/api'
-import { roles, paths, resourcesFor } from '../services/domain'
-import { demoData } from '../services/demo'
+import { request } from '../services/api.js'
+import { roles, paths, resourcesFor, resourcePath } from '../services/domain.js'
+import { demoData, changeDemo } from '../services/demo.js'
 
 const sessionKey = 'wf.session'
 
@@ -28,6 +28,8 @@ const initialState = {
   status: 'idle',
   error: '',
   notice: '',
+  saving: false,
+  saveError: '',
 }
 
 function reducer(state = initialState, action) {
@@ -40,6 +42,12 @@ function reducer(state = initialState, action) {
       return { ...initialState, status: 'error', error: action.payload }
     case 'LOGOUT':
       return { ...initialState, notice: action.payload }
+    case 'SAVE_LOADING':
+      return { ...state, saving: true, saveError: '' }
+    case 'SAVE_SUCCESS':
+      return { ...state, saving: false, saveError: '' }
+    case 'SAVE_ERROR':
+      return { ...state, saving: false, saveError: action.payload }
     case 'DATA_LOADING':
       return { ...state, status: 'loading', error: '' }
     case 'DATA_SUCCESS':
@@ -87,7 +95,7 @@ export function login(credentials) {
 export function loadData() {
   return async (dispatch, getState) => {
     const session = getState().session
-    if (!session) return
+    if (!session || getState().saving || getState().status === 'loading') return
     dispatch({ type: 'DATA_LOADING' })
     try {
       if (session.demo) {
@@ -108,6 +116,55 @@ export function loadData() {
       if (error.expired) dispatch(logout(error.message))
       else dispatch({ type: 'DATA_ERROR', payload: error.message })
     }
+  }
+}
+
+// La cancellazione richiede una scelta esplicita, anche se il form è vuoto.
+export function saveRecord({ key, id, body, type, remove = false }) {
+  return async (dispatch, getState) => {
+    const { session, saving, status } = getState()
+    if (!session || key === 'users' || !resourcesFor(session.role).includes(key)) {
+      throw new Error('Operazione non consentita.')
+    }
+    if (saving || status !== 'ready') throw new Error('Attendi il caricamento dei dati.')
+    if (id != null && (!Number.isInteger(id) || id < 1)) throw new Error('ID non valido.')
+    if (remove && !id) throw new Error('ID obbligatorio per eliminare.')
+    if (!remove && !body) throw new Error('Dati mancanti.')
+    if (key === 'tasks' && !remove && !['PLATING', 'QUALITY_CONTROL'].includes(type)) {
+      throw new Error('Tipo di lavorazione non valido.')
+    }
+
+    let method = 'POST'
+    if (id) method = 'PUT'
+    if (remove) {
+      method = 'DELETE'
+      body = undefined
+      type = undefined
+    }
+
+    dispatch({ type: 'SAVE_LOADING' })
+    let result
+    try {
+      if (session.demo) {
+        result = changeDemo({ key, id, body, type })
+      } else {
+        const path = resourcePath(key, id, type)
+        result = await request(path, { method, token: session.token, body })
+      }
+    } catch (error) {
+      if (getState().session === session) {
+        if (error.expired) dispatch(logout(error.message))
+        else dispatch({ type: 'SAVE_ERROR', payload: error.message })
+      }
+      throw error
+    }
+
+    if (getState().session !== session) return
+    dispatch({ type: 'SAVE_SUCCESS' })
+    // Dopo la scrittura rileggiamo anche i totali calcolati da Spring.
+    // In caso di errore di lettura, Riprova ripete soltanto le GET.
+    await dispatch(loadData())
+    return result
   }
 }
 

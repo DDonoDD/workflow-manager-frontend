@@ -22,6 +22,9 @@ export default function OrderDetail() {
       </>
     )
   const belongs = (row) => row.workOrderId === order.id
+  const orderLines = lines.filter(belongs)
+  const totalCents = orderLines.reduce((sum, line) => sum + Math.round(line.subtotal * 100), 0)
+  const differentTotal = totalCents !== Math.round(order.totalAmount * 100)
   const details = [
     ['Cliente', orderCustomer(order)],
     ['Data ordine', displayDate(order.orderDate)],
@@ -60,10 +63,16 @@ export default function OrderDetail() {
             ))}
           </dl>
         </Panel>
+        {differentTotal && (
+          <p role="status" className="warning">
+            Totale da verificare. Le righe prodotto sommano {money(totalCents / 100)},
+            mentre il totale registrato è {money(order.totalAmount)}.
+          </p>
+        )}
         <Panel title="Prodotti">
           <Table
             columns={columns}
-            rows={lines.filter(belongs)}
+            rows={orderLines}
             message="Nessun prodotto associato."
           />
         </Panel>
