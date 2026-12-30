@@ -3,6 +3,11 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import Login from './pages/Login'
 import Home from './pages/Home'
 
+import Layout from './components/Layout'
+import Dashboard from './pages/Dashboard'
+import Lists from './pages/Lists'
+import OrderDetail from './pages/OrderDetail'
+
 export default function App() {
   const session = useSelector((state) => state.session)
 
@@ -18,7 +23,21 @@ export default function App() {
 
   return (
     <Routes>
-      <Route path="/" element={<Home />} />
+      <Route element={<Layout />}>
+        <Route index element={<Home />} />
+        <Route path="dashboard" element={<Dashboard />} />
+        <Route path="lavorazioni" element={<Lists key="tasks" kind="tasks" />} />
+        {session.role !== 'OPERATOR' && (
+          <>
+            <Route path="ordini" element={<Lists key="orders" kind="orders" />} />
+            <Route path="ordini/:id" element={<OrderDetail />} />
+            <Route path="clienti" element={<Lists key="customers" kind="customers" />} />
+            <Route path="prodotti" element={<Lists key="products" kind="products" />} />
+            <Route path="categorie" element={<Lists key="categories" kind="categories" />} />
+          </>
+        )}
+        {session.role === 'ADMIN' && <Route path="utenti" element={<Lists key="users" kind="users" />} />}
+      </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )

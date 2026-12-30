@@ -1,59 +1,62 @@
-import { useEffect } from 'react'
-import { useDispatch, useSelector } from 'react-redux'
-import { loadData, logout } from '../redux/store'
-import { roles } from '../services/domain'
-import { Brand } from '../components/Brand'
-
-function Count({ label, rows }) {
-  return (
-    <div className="col">
-      <div className="border rounded-3 bg-white p-3 h-100">
-        <h2>{label}</h2>
-        <strong className="fs-2">{rows.length}</strong>
-      </div>
-    </div>
-  )
-}
+import { Link } from 'react-router-dom'
+import { useState } from 'react'
+import { useSelector } from 'react-redux'
+import { Header, Panel, Table } from '../components/UI'
+import { isOpen, displayDate, today } from '../services/domain'
+import { orderColumns, taskColumns } from './Lists'
 
 export default function Home() {
-  const dispatch = useDispatch()
-  const session = useSelector((state) => state.session)
-  const data = useSelector((state) => state.data)
-  const status = useSelector((state) => state.status)
-  const error = useSelector((state) => state.error)
-
-  useEffect(() => {
-    dispatch(loadData())
-  }, [dispatch])
-
+  const [day, setDay] = useState(today())
+  const { orders = [], tasks, customers = [], users } = useSelector((s) => s.data)
+  const office = useSelector((s) => s.session.role !== 'OPERATOR')
+  const deliveries = orders.filter((o) => o.deliveryDate === day && isOpen(o.status))
+  const planned = tasks.filter(
+    (t) =>
+      t.startDate <= day &&
+      (!t.completionDate || t.completionDate >= day) &&
+      t.status !== 'ANNULLATA' &&
+      (t.completionDate || isOpen(t.status)),
+  )
   return (
-    <main className="container py-4">
-      <header className="d-flex justify-content-between align-items-center mb-5">
-        <Brand />
-        <button className="btnw secondary" onClick={() => dispatch(logout())}>Esci</button>
-      </header>
-      <p className="caption">{session.demo ? 'Demo · Dati di prova' : 'Spring Boot · Sessione JWT'}</p>
-      <h1 className="my-2">Reparto galvanica</h1>
-      <p className="mb-4">Profilo · {roles[session.role]}</p>
-      {status === 'loading' && <p role="status">Caricamento dati…</p>}
-      {status === 'error' && (
-        <div className="warning" role="alert">
-          {error}
-          <button className="btnw secondary" onClick={() => dispatch(loadData())}>Riprova</button>
-        </div>
-      )}
-      {status === 'ready' && (
-        <section className="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
-          <Count label="Lavorazioni" rows={data.tasks} />
-          {session.role !== 'OPERATOR' && (
-            <>
-              <Count label="Ordini" rows={data.orders} />
-              <Count label="Clienti" rows={data.customers} />
-            </>
-          )}
-          {session.role === 'ADMIN' && <Count label="Utenti" rows={data.users} />}
-        </section>
-      )}
-    </main>
+    <>
+      <Header
+        title="Agenda di reparto"
+        subtitle={displayDate(day, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+      >
+        <input
+          aria-label="Giorno"
+          type="date"
+          value={day}
+          onChange={(e) => setDay(e.target.value || today())}
+        />
+        <button className="btnw secondary" onClick={() => setDay(today())}>
+          Oggi
+        </button>
+      </Header>
+      <div className="summary">
+        <Link to="/lavorazioni">Lavorazioni <strong>{tasks.length}</strong></Link>
+        {office && <Link to="/ordini">Ordini <strong>{orders.length}</strong></Link>}
+        {office && <Link to="/clienti">Clienti <strong>{customers.length}</strong></Link>}
+        {users && <Link to="/utenti">Utenti <strong>{users.length}</strong></Link>}
+      </div>
+      <div className="stack">
+        {office && (
+          <Panel title="Consegne aperte" link="/ordini">
+            <Table
+              columns={orderColumns(true)}
+              rows={deliveries}
+              message="Nessuna consegna aperta per questo giorno."
+            />
+          </Panel>
+        )}
+        <Panel title="Lavorazioni del giorno" link="/lavorazioni">
+          <Table
+            columns={taskColumns(office)}
+            rows={planned}
+            message="Nessuna lavorazione per questo giorno."
+          />
+        </Panel>
+      </div>
+    </>
   )
 }
