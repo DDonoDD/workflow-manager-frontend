@@ -34,6 +34,8 @@ const initialState = {
 
 function reducer(state = initialState, action) {
   switch (action.type) {
+    case 'OPEN_DEMO':
+      return initialState
     case 'LOGIN_LOADING':
       return { ...initialState, status: 'loading' }
     case 'LOGIN_SUCCESS':
@@ -70,8 +72,9 @@ export function logout(message = '') {
 }
 
 export function login(credentials) {
-  return async (dispatch) => {
+  return async (dispatch, getState) => {
     dispatch({ type: 'LOGIN_LOADING' })
+    const pending = getState()
     try {
       let session
       if (credentials.demo === true) {
@@ -85,8 +88,11 @@ export function login(credentials) {
         session = { token: result.token, email: result.email, role: result.role, demo: false }
       }
       if (!validSession(session)) throw new Error('Risposta di accesso non valida.')
+      // Se nel frattempo è stata aperta la demo, ignoriamo la vecchia risposta.
+      if (getState() !== pending) return
       dispatch({ type: 'LOGIN_SUCCESS', payload: session })
     } catch (error) {
+      if (getState() !== pending) return
       dispatch({ type: 'LOGIN_ERROR', payload: error.message })
     }
   }

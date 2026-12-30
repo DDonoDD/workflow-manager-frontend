@@ -7,7 +7,9 @@ export const isOpen = (status) => !isDone(status) && !['ANNULLATO', 'ANNULLATA']
 export const readable = (s) => (s ? s[0].toUpperCase() + s.slice(1).toLowerCase().replaceAll('_', ' ') : '—')
 export function customerName(c) {
   const name = c.companyName?.trim() || [c.firstName, c.lastName].filter(Boolean).join(' ').trim()
-  return name || 'Cliente senza nome · ID ' + c.id
+  if (name) return name
+  if (c.id == null) return 'Cliente non disponibile'
+  return 'Cliente senza nome · ID ' + c.id
 }
 export const orderCustomer = (o) =>
   customerName({ id: o.customerId, companyName: o.customerCompanyName, firstName: o.customerFirstName, lastName: o.customerLastName })

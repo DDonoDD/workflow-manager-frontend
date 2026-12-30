@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Eye, EyeOff, FlaskConical, ShieldCheck, UserRound } from 'lucide-react'
@@ -16,6 +16,10 @@ export default function Login({ demo = false }) {
   const error = useSelector((state) => state.error)
   const notice = useSelector((state) => state.notice)
   const dispatch = useDispatch()
+
+  useEffect(() => {
+    if (demo) dispatch({ type: 'OPEN_DEMO' })
+  }, [demo, dispatch])
 
   function submit(event) {
     event.preventDefault()

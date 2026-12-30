@@ -212,6 +212,8 @@ export default function Lists({ kind }) {
   }[kind]
   const options = filterBy ? [...new Set(rows.map(filterBy).filter(Boolean))].sort() : []
   if (kind === 'orders') options.push('In ritardo')
+  // Il filtro nell'URL resta visibile anche se l'ultima riga corrispondente cambia.
+  if (filter && !options.includes(filter)) options.push(filter)
   const filtered = rows
     .filter((row) => {
       const fields = Object.values(row)

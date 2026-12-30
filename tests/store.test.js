@@ -38,6 +38,30 @@ async function start(role, demo = true) {
   assert.equal(getState().status, 'ready')
 }
 
+test('Aprire la demo cancella il messaggio di accesso non riuscito', async () => {
+  globalThis.fetch = async () => new Response(null, { status: 401 })
+  await dispatch(login({ email: 'account@example.test', password: 'test' }))
+  assert.equal(getState().status, 'error')
+  dispatch({ type: 'OPEN_DEMO' })
+  assert.equal(getState().error, '')
+  assert.equal(getState().status, 'idle')
+})
+
+test('Passando alla demo le risposte tardive del login non cambiano la sessione', async () => {
+  for (const status of [200, 401]) {
+    globalThis.fetch = async () => Response.json({
+      token: 'test', role: 'MANAGER', email: 'account@example.test',
+    }, { status })
+    const pending = dispatch(login({ email: 'account@example.test', password: 'test' }))
+    dispatch({ type: 'OPEN_DEMO' })
+    await dispatch(login({ demo: true, role: 'OPERATOR' }))
+    await pending
+    assert.equal(getState().session.demo, true)
+    assert.equal(getState().session.role, 'OPERATOR')
+    assert.equal(getState().error, '')
+  }
+})
+
 test('Operatore limitato alle lavorazioni', async () => {
   await start('OPERATOR')
   assert.deepEqual(Object.keys(getState().data), ['tasks'])
