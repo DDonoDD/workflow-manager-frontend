@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { checks, optionLabel, treatments } from '../forms/taskOptions'
 import Editor, { labels, RowActions } from '../forms/Editor'
 import { useSelector } from 'react-redux'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
@@ -66,7 +67,7 @@ export function taskColumns(office, orderId) {
       (t) => (
         <>
           <b>{t.description}</b>
-          <small>{readable(t.treatmentType)}</small>
+          <small>{optionLabel(t.workItemType === 'PLATING' ? treatments : checks, t.treatmentType)}</small>
         </>
       ),
     ],

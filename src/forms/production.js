@@ -1,4 +1,5 @@
 import { today, orderStates, taskStates } from '../services/domain.js'
+import { other, prepareTask } from './taskOptions.js'
 import { parseMoney } from './validation.js'
 
 export function productionValues(kind, item, orderId) {
@@ -14,7 +15,10 @@ export function productionValues(kind, item, orderId) {
   for (const field in values) {
     values[field] = item?.[field] ?? values[field]
   }
-  if (kind === 'tasks' && values.status !== 'COMPLETATA') values.completionDate = ''
+  if (kind === 'tasks') {
+    if (values.status !== 'COMPLETATA') values.completionDate = ''
+    return prepareTask(values)
+  }
   return values
 }
 
@@ -72,11 +76,13 @@ export function validateLine(values, data) {
 }
 
 export function validateTask(values, data) {
+  const customTreatment = values.treatmentType === other[0]
+  const customMetal = values.metalType === other[0]
   const errors = {}
   const body = {
     workOrderId: Number(values.workOrderId),
     description: values.description.trim(),
-    treatmentType: values.treatmentType.trim(),
+    treatmentType: (customTreatment ? values.customTreatment : values.treatmentType).trim(),
     status: values.status,
     startDate: values.startDate,
     completionDate: null,
@@ -89,7 +95,7 @@ export function validateTask(values, data) {
   }
   if (!taskStates.includes(body.status)) errors.status = 'Seleziona lo stato.'
   if (!body.description) errors.description = 'Inserisci la descrizione.'
-  if (!body.treatmentType) errors.treatmentType = 'Indica il trattamento.'
+  if (!body.treatmentType) errors[customTreatment ? 'customTreatment' : 'treatmentType'] = 'Indica il trattamento.'
   if (body.cost === null) errors.cost = 'Usa un costo non negativo con massimo due decimali.'
   if (!validDate(body.startDate)) errors.startDate = 'Indica la data di inizio.'
   if (body.status === 'COMPLETATA') {
@@ -99,8 +105,8 @@ export function validateTask(values, data) {
   }
   // Il tipo determina l'URL. Nel JSON vanno solo i campi del DTO corrispondente.
   if (values.workItemType === 'PLATING') {
-    body.metalType = values.metalType.trim()
-    if (!body.metalType) errors.metalType = 'Indica il metallo.'
+    body.metalType = (customMetal ? values.customMetal : values.metalType).trim()
+    if (!body.metalType) errors[customMetal ? 'customMetal' : 'metalType'] = 'Indica il metallo.'
     const thickness = String(values.thickness).trim().replace(',', '.')
     body.thickness = Number(thickness)
     if (!/^\d+([.]\d+)?$/.test(thickness) || !Number.isFinite(body.thickness) || body.thickness <= 0) {

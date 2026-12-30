@@ -8,6 +8,7 @@ import { CustomerFields, CategoryFields, ProductFields } from './CatalogFields'
 import { initialValues, validate } from './validation'
 import { OrderFields, LineFields, TaskFields } from './ProductionFields'
 import { productionValues, validateOrder, validateLine, validateTask } from './production'
+import { changeTask } from './taskOptions'
 import '../styles/forms.css'
 
 export const labels = {
@@ -88,9 +89,8 @@ export default function Editor({ kind, item, orderId, remove = false, onClose, o
 
   function set(field, value) {
     setValues((current) => {
-      const next = { ...current, [field]: value }
-      if (kind === 'tasks' && field === 'status' && value !== 'COMPLETATA') next.completionDate = ''
-      return next
+      if (kind === 'tasks') return changeTask(current, field, value)
+      return { ...current, [field]: value }
     })
     setErrors({})
     setError('')

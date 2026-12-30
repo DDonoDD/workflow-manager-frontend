@@ -1,3 +1,4 @@
+import { checks, metals, optionsFor, other, results, treatments } from './taskOptions'
 import Field from './Field'
 import { customerName, orderStates, taskStates, money, readable } from '../services/domain'
 import { lineEstimate } from './production'
@@ -49,6 +50,7 @@ export function TaskFields({ orders, editing, orderId, ...fields }) {
   const { values, set } = fields
   const plating = values.workItemType === 'PLATING'
   const done = values.status === 'COMPLETATA'
+  const options = plating ? treatments : checks
   return (
     <>
       {editing ? (
@@ -72,22 +74,25 @@ export function TaskFields({ orders, editing, orderId, ...fields }) {
       <Field {...fields} name="status" label="Stato" required
         options={taskStates.map((s) => [s, readable(s)])} />
       <Field {...fields} name="description" label="Descrizione" wide required />
-      <Field {...fields} name="treatmentType" label="Trattamento"
-        placeholder={plating ? 'DORATURA' : 'CONTROLLO_FINALE'} required />
+      <Field {...fields} name="treatmentType" label={plating ? 'Trattamento' : 'Tipo di controllo'}
+        options={[...optionsFor(options, values.treatmentType), other]} required />
+      {plating && <Field {...fields} name="metalType" label="Metallo" options={[...optionsFor(metals, values.metalType), other]} required />}
+      {values.treatmentType === other[0] && (
+        <Field {...fields} name="customTreatment" label={plating ? 'Specifica trattamento' : 'Specifica controllo'} wide required />
+      )}
+      {plating && values.metalType === other[0] && (
+        <Field {...fields} name="customMetal" label="Specifica metallo" wide required />
+      )}
+      {plating && <Field {...fields} name="thickness" label="Spessore (µm)" inputMode="decimal" placeholder="0,30" required />}
       <Field {...fields} name="cost" label="Costo (€)" inputMode="decimal" placeholder="0,00" required />
       <Field {...fields} name="startDate" type="date" label="Data inizio" required />
       <Field {...fields} name="completionDate" type="date" label="Data fine"
         min={values.startDate} required={done} disabled={!done} />
       {!done && <p className="hint span2">La data di fine si inserisce solo nello stato “Completata”.</p>}
-      {plating ? (
-        <>
-          <Field {...fields} name="metalType" label="Metallo" placeholder="ORO" required />
-          <Field {...fields} name="thickness" label="Spessore (µm)" inputMode="decimal" placeholder="0,30" required />
-        </>
-      ) : (
+      {!plating && (
         <>
           <Field {...fields} name="inspectorName" label="Ispettore" required />
-          <Field {...fields} name="inspectionResult" label="Esito" placeholder="POSITIVO" required />
+          <Field {...fields} name="inspectionResult" label="Esito" options={optionsFor(results, values.inspectionResult)} required />
           <Field {...fields} name="notes" label="Note" wide />
         </>
       )}
