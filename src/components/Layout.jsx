@@ -12,8 +12,10 @@ export default function Layout() {
   const { pathname } = useLocation()
   const session = useSelector((state) => state.session)
   const status = useSelector((state) => state.status)
+  const data = useSelector((state) => state.data)
   const error = useSelector((state) => state.error)
   const dispatch = useDispatch()
+  const ready = status === 'ready' || (status === 'loading' && Array.isArray(data.tasks))
   const office = session.role !== 'OPERATOR'
 
   useEffect(() => {
@@ -77,8 +79,8 @@ export default function Layout() {
             <button className="btnw secondary compact" onClick={refresh}>Riprova</button>
           </div>
         )}
-        {(status === 'loading' || status === 'idle') && <p role="status">Caricamento dati…</p>}
-        {status === 'ready' && <Outlet />}
+        {!ready && status !== 'error' && <p role="status">Caricamento dati…</p>}
+        {ready && <Outlet />}
       </main>
     </div>
   )

@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react'
+import Editor, { labels, RowActions } from '../forms/Editor'
 import { useSelector } from 'react-redux'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ChevronRight, Search } from 'lucide-react'
@@ -156,9 +158,28 @@ function columnsFor(kind, office) {
 }
 
 export default function Lists({ kind }) {
+  const [editor, setEditor] = useState(null)
+  const [message, setMessage] = useState('')
   const rows = useSelector((s) => s.data[kind])
   const office = useSelector((s) => s.session.role !== 'OPERATOR')
   const [params, setParams] = useSearchParams()
+  useEffect(() => {
+    if (!message) return
+    const timer = setTimeout(() => setMessage(''), 3500)
+    return () => clearTimeout(timer)
+  }, [message])
+
+  function saved(text) {
+    if (!editor.item) setParams({}, { replace: true })
+    setEditor(null)
+    setMessage(text)
+  }
+
+  const columns = columnsFor(kind, office)
+  if (labels[kind]) {
+    columns.push(['Azioni', (item) => <RowActions item={item} onOpen={setEditor} />])
+  }
+
   const page = Math.max(1, parseInt(params.get('pagina'), 10) || 1)
   const search = params.get('q') || ''
   const filter = params.get('f') || ''
@@ -197,7 +218,13 @@ export default function Lists({ kind }) {
   const result = listPage(filtered, page)
   return (
     <>
-      <Header title={titles[kind]} subtitle={descriptions[kind]} />
+      <Header title={titles[kind]} subtitle={descriptions[kind]}>
+        {labels[kind] && <button className="btnw" onClick={() => setEditor({})}>+ {labels[kind]}</button>}
+      </Header>
+      {message && <p className="saved-message" role="status">{message}</p>}
+      {editor && (
+        <Editor kind={kind} {...editor} onClose={() => setEditor(null)} onSaved={saved} />
+      )}
       <Panel>
         <div className="tools">
           <div className="search">
@@ -234,7 +261,7 @@ export default function Lists({ kind }) {
           )}
         </div>
         <Table
-          columns={columnsFor(kind, office)}
+          columns={columns}
           rows={result.rows}
           message={filter || search ? 'Nessun risultato. Modifica i filtri.' : 'Nessun elemento presente.'}
         />

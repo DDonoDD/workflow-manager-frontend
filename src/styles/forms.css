@@ -1,0 +1,85 @@
+/* Moduli */
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+dialog {
+  width: min(600px, 96vw);
+  max-height: 92dvh;
+  padding: 0;
+  color: var(--ink);
+  margin: auto;
+  box-shadow: 0 20px 80px #0e292738;
+}
+dialog::backdrop {
+  background: #0b241f66;
+  backdrop-filter: blur(3px);
+}
+dialog .panel-head {
+  border-bottom: 1px solid var(--border);
+  padding-block: 14px;
+}
+dialog h2 {
+  font-size: 20px;
+}
+.form-content {
+  padding: 24px;
+  overflow-wrap: anywhere;
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.form-grid > div {
+  min-width: 0;
+}
+.check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+}
+.span2 {
+  grid-column: 1/-1;
+}
+.hint {
+  color: var(--muted);
+  font-size: 13px;
+}
+.actions {
+  padding: 17px 24px;
+  justify-content: flex-end;
+  background: #f8faf9;
+  border-top: 1px solid var(--border);
+}
+.record-editor {
+  border-radius: 12px;
+  max-width: calc(100vw - 24px);
+}
+.record-editor .panel-head {
+  color: white;
+  background: var(--steel);
+  border-bottom: 3px solid var(--gold);
+}
+.record-editor .icon { color: white; }
+.record-editor .icon:hover { background: #ffffff21; }
+.record-editor .actions { position: sticky; bottom: 0; gap: 10px; }
+.record-editor .danger { background: #a52e32; }
+.record-editor .danger:hover { background: #822024; }
+.record-editor fieldset { margin: 0; padding: 0; border: 0; }
+.record-editor .warning { margin-top: 15px; }
+.record-editor label { overflow-wrap: anywhere; }
+.record-editor .hint { line-height: 1.5; }
+.saved-message {
+  color: #155347;
+  padding: 12px 16px;
+  background: #def4e9;
+  border-left: 3px solid var(--accent);
+  margin-bottom: var(--gap);
+}
+@media (max-width: 560px) {
+  .form-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .form-content, .record-editor .actions { padding: 15px; }
+  .record-editor input, .record-editor select { font-size: 16px; }
+  .record-editor .btnw { padding-inline: 12px; }
+}
