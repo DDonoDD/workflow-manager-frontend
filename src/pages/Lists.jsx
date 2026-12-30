@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import Editor, { labels, RowActions } from '../forms/Editor'
 import { useSelector } from 'react-redux'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ChevronRight, Search } from 'lucide-react'
 import { Header, Panel, Pagination, Status, Table } from '../components/UI'
 import {
@@ -98,7 +98,12 @@ export function taskColumns(office, orderId) {
           readable(t.metalType) + ' · ' + t.thickness + ' µm'
         ),
     ],
-    ['Inizio', (t) => displayDate(t.startDate)],
+    ['Date', (t) => (
+      <>
+        {displayDate(t.startDate)}
+        {t.status === 'COMPLETATA' && <small>Fine {displayDate(t.completionDate)}</small>}
+      </>
+    )],
     ['Stato', (t) => <Status value={t.status} />],
     ['Costo', (t) => money(t.cost)],
   ]
@@ -169,7 +174,13 @@ export default function Lists({ kind }) {
     return () => clearTimeout(timer)
   }, [message])
 
-  function saved(text) {
+  const navigate = useNavigate()
+
+  function saved(text, record) {
+    if (kind === 'orders' && !editor.item && record?.id) {
+      navigate('/ordini/' + record.id)
+      return
+    }
     if (!editor.item) setParams({}, { replace: true })
     setEditor(null)
     setMessage(text)

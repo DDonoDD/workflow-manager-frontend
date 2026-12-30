@@ -5,9 +5,12 @@ export const taskStates = ['DA_AVVIARE', 'IN_LAVORAZIONE', 'COMPLETATA', 'ANNULL
 export const isDone = (status) => ['COMPLETATO', 'COMPLETATA', 'CONSEGNATO'].includes(status)
 export const isOpen = (status) => !isDone(status) && !['ANNULLATO', 'ANNULLATA'].includes(status)
 export const readable = (s) => (s ? s[0].toUpperCase() + s.slice(1).toLowerCase().replaceAll('_', ' ') : '—')
-export const customerName = (c) => c.companyName || [c.firstName, c.lastName].filter(Boolean).join(' ')
+export function customerName(c) {
+  const name = c.companyName?.trim() || [c.firstName, c.lastName].filter(Boolean).join(' ').trim()
+  return name || 'Cliente senza nome · ID ' + c.id
+}
 export const orderCustomer = (o) =>
-  o.customerCompanyName || [o.customerFirstName, o.customerLastName].filter(Boolean).join(' ')
+  customerName({ id: o.customerId, companyName: o.customerCompanyName, firstName: o.customerFirstName, lastName: o.customerLastName })
 export const money = (n) => Number(n).toLocaleString('it-IT', { style: 'currency', currency: 'EUR' })
 export const iso = (date) => date.toLocaleDateString('sv-SE')
 export const today = () => iso(new Date())

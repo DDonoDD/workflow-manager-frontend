@@ -122,7 +122,7 @@ export function demoData(role) {
     const product = products.find((p) => p.id === line.productId)
     line.productName = product.name
     line.productSku = product.sku
-    line.subtotal = line.quantity * line.unitPrice
+    line.subtotal = (line.quantity * Math.round(line.unitPrice * 100)) / 100
   }
   for (const order of orders) {
     const c = customers.find((c) => c.id === order.customerId)
@@ -131,7 +131,7 @@ export function demoData(role) {
     order.customerLastName = c.lastName
     order.totalAmount = lines
       .filter((l) => l.workOrderId === order.id)
-      .reduce((sum, l) => sum + l.subtotal, 0)
+      .reduce((sum, l) => sum + Math.round(l.subtotal * 100), 0) / 100
   }
   for (const task of tasks) task.orderNumber = orders.find((o) => o.id === task.workOrderId).orderNumber
   return Object.fromEntries(resourcesFor(role).map((key) => [key, data[key]]))
