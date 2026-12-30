@@ -114,7 +114,13 @@ export default function Dashboard() {
   const date = displayDate(today(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
   return (
     <>
-      <Header title={operator ? 'Reparto' : 'Dashboard'} subtitle={readable(date)} />
+      <Header title={operator ? 'Reparto' : 'Dashboard'} subtitle={readable(date)}>
+        {!operator && (
+          <Link className="btnw secondary" to="/calendario">
+            <CalendarClock size={17} /> Calendario festività
+          </Link>
+        )}
+      </Header>
       <div className="stats">
         <Metric
           icon={operator ? Layers : ClipboardList}

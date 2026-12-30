@@ -64,6 +64,7 @@ export default function Layout() {
           <NavLink to="/lavorazioni">Lavorazioni</NavLink>
           {office && (
             <>
+              <NavLink to="/calendario">Calendario</NavLink>
               <NavLink to="/clienti">Clienti</NavLink>
               <NavLink to="/prodotti">Prodotti</NavLink>
               <NavLink to="/categorie">Categorie</NavLink>

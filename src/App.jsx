@@ -4,6 +4,7 @@ import Login from './pages/Login'
 import Home from './pages/Home'
 
 import Layout from './components/Layout'
+import Calendar from './pages/Calendar'
 import Dashboard from './pages/Dashboard'
 import Lists from './pages/Lists'
 import OrderDetail from './pages/OrderDetail'
@@ -29,6 +30,7 @@ export default function App() {
         <Route path="lavorazioni" element={<Lists key="tasks" kind="tasks" />} />
         {session.role !== 'OPERATOR' && (
           <>
+            <Route path="calendario" element={<Calendar />} />
             <Route path="ordini" element={<Lists key="orders" kind="orders" />} />
             <Route path="ordini/:id" element={<OrderDetail />} />
             <Route path="clienti" element={<Lists key="customers" kind="customers" />} />

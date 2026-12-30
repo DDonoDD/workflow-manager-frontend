@@ -62,3 +62,12 @@ export function listPage(items, page, size = 8) {
   const current = Math.min(Math.max(1, page), pages)
   return { pages, current, rows: items.slice((current - 1) * size, current * size) }
 }
+
+export function platingDetails(task) {
+  const details = []
+  if (task.metalType?.trim()) details.push(readable(task.metalType))
+  if (task.thickness != null && task.thickness !== '') {
+    details.push(String(task.thickness).replace('.', ',') + ' µm')
+  }
+  return details.join(' · ') || 'Dati non disponibili'
+}

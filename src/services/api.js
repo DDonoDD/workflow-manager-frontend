@@ -49,5 +49,16 @@ export async function fetchHolidays(year) {
   })
   if (!response.ok) throw new Error('Calendario non disponibile')
   const rows = await response.json()
-  return rows.filter((h) => h.nationalHoliday).sort((a, b) => a.date.localeCompare(b.date))
+  if (!Array.isArray(rows)) throw new Error('Risposta calendario non valida')
+  const days = rows.filter((h) => h.nationalHoliday === true)
+  for (const day of days) {
+    if (typeof day.name !== 'string' || !day.name.trim() ||
+        typeof day.date !== 'string' || !day.date.startsWith(year + '-') ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(day.date) ||
+        !Number.isFinite(Date.parse(day.date)) ||
+        new Date(day.date).toISOString().slice(0, 10) !== day.date) {
+      throw new Error('Festività non valida')
+    }
+  }
+  return days.sort((a, b) => a.date.localeCompare(b.date))
 }

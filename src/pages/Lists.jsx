@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { platingDetails } from '../services/domain'
 import { checks, optionLabel, treatments } from '../forms/taskOptions'
 import Editor, { labels, RowActions } from '../forms/Editor'
 import { useSelector } from 'react-redux'
@@ -96,7 +97,7 @@ export function taskColumns(office, orderId) {
             <small>{t.inspectorName}</small>
           </>
         ) : (
-          readable(t.metalType) + ' · ' + t.thickness + ' µm'
+          platingDetails(t)
         ),
     ],
     ['Date', (t) => (
